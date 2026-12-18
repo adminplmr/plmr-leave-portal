@@ -9,8 +9,8 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const apiUrl = process.env.LEAVE_API_URL;
-  const apiKey = process.env.LEAVE_API_KEY;
+  const apiUrl = (process.env.LEAVE_API_URL || '').trim();
+  const apiKey = (process.env.LEAVE_API_KEY || '').trim();
 
   if (!apiUrl || !apiKey) {
     return NextResponse.json(
@@ -36,7 +36,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(json, { status: json.ok ? 200 : 404 });
   } catch {
     return NextResponse.json(
-      { ok: false, error: 'Respons Apps Script bukan JSON yang sah.' },
+      {
+        ok: false,
+        error: `Respons Apps Script bukan JSON yang sah (HTTP ${res.status}): ${text.slice(0, 180)}`,
+      },
       { status: 502 }
     );
   }
